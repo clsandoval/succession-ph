@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  succession-tool:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PORT=5000
+    volumes:
+      # Mount .env file if it exists
+      - ./.env:/app/.env:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Development service (optional)
+  succession-tool-dev:
+    build: .
+    ports:
+      - "5001:5000"
+    environment:
+      - FLASK_ENV=development
+      - PORT=5000
+    volumes:
+      # Mount source code for development
+      - ./:/app
+      - /app/__pycache__
+    restart: unless-stopped
+    command: ["python", "main.py"]
+    profiles:
+      - dev 
